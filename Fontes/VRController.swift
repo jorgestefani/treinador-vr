@@ -105,7 +105,11 @@ final class VRController: UIViewController {
         if packets.isEmpty {
             js += "null,"
         } else {
-            js += "[" + packets.map { "[" + $0.map(String.init).joined(separator: ",") + "]" }.joined(separator: ",") + "],"
+            let lists: [String] = packets.map { (bytes: [UInt8]) -> String in
+                let numbers: [String] = bytes.map { (b: UInt8) -> String in String(b) }
+                return "[" + numbers.joined(separator: ",") + "]"
+            }
+            js += "[" + lists.joined(separator: ",") + "],"
             packets.removeAll(keepingCapacity: true)
         }
         js += "'\(tracking)')"
