@@ -1,0 +1,27 @@
+name: TreinadorVR
+options:
+  bundleIdPrefix: br.jorgestefani
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  TreinadorVR:
+    type: application
+    platform: iOS
+    sources: [Fontes]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Treinador VR
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arkit]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationLandscapeLeft]
+        NSCameraUsageDescription: A câmera de trás mede quanto você anda na quadra.
+        NSBluetoothAlwaysUsageDescription: O Bluetooth recebe os movimentos do sensor da raquete.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.jorgestefani.treinadorvr
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: "NO"

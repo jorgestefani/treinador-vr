@@ -1,0 +1,35 @@
+name: Montar o app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  montar:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar o projeto
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+      - name: Montar sem assinatura
+        run: |
+          set -o pipefail
+          xcodebuild -project TreinadorVR.xcodeproj -target TreinadorVR -configuration Release \
+            -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build | tail -60
+      - name: Empacotar
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/TreinadorVR.app Payload/
+          zip -qry TreinadorVR.ipa Payload
+          ls -la TreinadorVR.ipa
+      - name: Publicar o arquivo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view app >/dev/null 2>&1 || gh release create app --title "Treinador VR" --notes "App sem assinatura, para instalar com a própria conta Apple."
+          gh release upload app TreinadorVR.ipa --clobber
