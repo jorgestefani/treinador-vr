@@ -18,9 +18,14 @@ jobs:
           xcodegen generate
       - name: Montar sem assinatura
         run: |
-          set -o pipefail
           xcodebuild -project TreinadorVR.xcodeproj -target TreinadorVR -configuration Release \
-            -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build | tail -60
+            -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build > montagem.log 2>&1 || {
+            tail -80 montagem.log
+            # mostra os erros na página da execução
+            grep -E "error:|errSec|not installed" montagem.log | sort -u | head -8 | sed 's/^/::error::/'
+            exit 1
+          }
+          grep -E "warning:" montagem.log | sort -u | head -20 || true
       - name: Empacotar
         run: |
           mkdir Payload
